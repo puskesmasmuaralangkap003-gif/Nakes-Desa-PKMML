@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Profil Kesehatan Desa</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+
+    <style>
+        body {
+            background: #eef2f7;
+        }
+
+        .card {
+            border-radius: 15px;
+        }
+
+        table th,
+        table td {
+            text-align: center;
+            vertical-align: middle;
+            white-space: nowrap;
+            font-size: 13px;
+            border: 1px solid #999;
+            padding: 4px;
+        }
+
+        table th {
+            background: #f1f1f1;
+        }
+
+        .grafik-box {
+            background: #fff;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .pie-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 320px;
+        }
+
+        #chartPie {
+            max-width: 300px;
+            max-height: 300px;
+        }
+
+        canvas+ul {
+            display: flex !important;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container py-3">
+
+        <h4 class="text-center">📊 Profil Kesehatan Desa</h4>
+
+        <select id="desa" class="form-control mb-3" onchange="gantiDesa()">
+            <option>Desa Limbur Lama</option>
+            <option>Desa 2</option>
+            <option>Desa 3</option>
+            <option>Desa 4</option>
+            <option>Desa 5</option>
+            <option>Desa 6</option>
+            <option>Desa 7</option>
+        </select>
+
+        <!-- FORM -->
+        <div class="card p-3 mb-3">
+
+            <input id="nik" class="form-control mb-2" placeholder="NIK">
+            <input id="nama" class="form-control mb-2" placeholder="Nama">
+
+            <input id="tgl" class="form-control mb-2" placeholder="Tanggal/Bulan/Tahun">
+
+            <select id="jk" class="form-control mb-2" onchange="cekJK()">
+                <option value="">Jenis Kelamin</option>
+                <option>Laki-laki</option>
+                <option>Perempuan</option>
+            </select>
+
+            <input id="alamat" class="form-control mb-2" placeholder="Alamat">
+
+            <select id="isSekolah" class="form-control mb-2" onchange="cekSekolah()">
+                <option value="">Sekolah?</option>
+                <option>Ya</option>
+                <option>Tidak</option>
+            </select>
+
+            <select id="jenjang" class="form-control mb-2" disabled>
+                <option value="">Jenjang</option>
+                <option>PAUD</option>
+                <option>TK</option>
+                <option>SD</option>
+                <option>SMP</option>
+                <option>SMA</option>
+                <option>Kuliah</option>
+            </select>
+
+            <label class="form-label">Status Kehamilan</label>
+            <select id="hamil" class="form-control mb-2" disabled>
+                <option value="">-- Pilih Status Kehamilan --</option>
+                <option value="Tidak">Tidak</option>
+                <option value="Ya">Ya</option>
+            </select>
+
+            <button onclick="tambah()" class="btn btn-primary w-100">Simpan</button>
+
+        </div>
+
+        <!-- INFO -->
+        <div class="card p-3 mb-3 shadow-sm">
+
+            <div class="row g-3">
+
+                <!-- BAR -->
+                <div class="col-md-6">
+                    <div class="grafik-box">
+                        <h6>📊 Grafik Kategori</h6>
+                        <canvas id="chartBar"></canvas>
+                    </div>
+                </div>
+
+                <!-- PIE -->
+                <div class="col-md-6">
+                    <div class="grafik-box text-center">
+                        <h6>🧩 Distribusi Usia</h6>
+
+                        <!-- CANVAS WRAPPER (BIAR CENTER) -->
+                        <div class="pie-wrapper">
+                            <canvas id="chartPie"></canvas>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- TABEL -->
+        <div class="card p-3">
+            <div class="table-responsive">
+
+                <table class="table">
+
+                    <thead>
+                        <tr>
+                            <th rowspan="2">No</th>
+                            <th rowspan="2">NIK</th>
+                            <th rowspan="2">Nama</th>
+                            <th rowspan="2">Alamat</th>
+                            <th colspan="3">Umur</th>
+                            <th rowspan="2">JK</th>
+
+                            <th rowspan="2">Hamil</th>
+                            <th rowspan="2">BBL</th>
+                            <th rowspan="2">Bayi</th>
+                            <th rowspan="2">Balita</th>
+                            <th rowspan="2">Dasar</th>
+                            <th rowspan="2">Produktif</th>
+                            <th rowspan="2">Lansia 60+</th>
+                            <th rowspan="2">Lansia 70+</th>
+                            <th rowspan="2">15+</th>
+                            <th rowspan="2">Pra Lansia</th>
+                            <th rowspan="2">Remaja</th>
+                            <th rowspan="2">WUS 39</th>
+                            <th rowspan="2">WUS 49</th>
+                            <th rowspan="2">APRAS</th>
+
+                            <th rowspan="2">Aksi</th>
+                        </tr>
+
+                        <tr>
+                            <th>Tahun</th>
+                            <th>Bulan</th>
+                            <th>Hari</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tabel"></tbody>
+                    <tfoot id="total"></tfoot>
+
+                </table>
+
+            </div>
+        </div>
+
+        <button onclick="exportExcel()" class="btn btn-success w-100 mt-3">Export Excel</button>
+
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+
+    <script>
+
+        // =====================
+        // GLOBAL
+        // =====================
+        let chartBar = null;
+        let chartPie = null;
+        let desaKey = "Desa Limbur Lama";
+
+        Chart.register(ChartDataLabels);
+
+        // =====================
+        // FORMAT TANGGAL
+        // =====================
+        document.getElementById("tgl")?.addEventListener("input", function (e) {
+            let v = e.target.value.replace(/\D/g, '');
+            if (v.length >= 2) v = v.slice(0, 2) + "/" + v.slice(2);
+            if (v.length >= 5) v = v.slice(0, 5) + "/" + v.slice(5, 9);
+            e.target.value = v;
+        });
+
+        // =====================
+        // TANGGAL
+        // =====================
+        function parseTanggal(t) {
+            let [d, m, y] = t.split("/");
+            return new Date(`${y}-${m}-${d}`);
+        }
+
+        function umurDetail(t) {
+            let d = parseTanggal(t);
+            let n = new Date();
+
+            let tahun = n.getFullYear() - d.getFullYear();
+            let bulan = n.getMonth() - d.getMonth();
+            let hari = n.getDate() - d.getDate();
+
+            if (hari < 0) { bulan--; hari += 30; }
+            if (bulan < 0) { tahun--; bulan += 12; }
+
+            return { tahun, bulan, hari };
+        }
+
+        function hariSelisih(t) {
+            return Math.floor((new Date() - parseTanggal(t)) / (1000 * 60 * 60 * 24));
+        }
+
+        // =====================
+        // STORAGE
+        // =====================
+        function getData() {
+            return JSON.parse(localStorage.getItem(desaKey)) || [];
+        }
+
+        function saveData(d) {
+            localStorage.setItem(desaKey, JSON.stringify(d));
+        }
+
+        // =====================
+        // FORM LOGIC (TANPA UBAH HTML)
+        // =====================
+        document.addEventListener("DOMContentLoaded", function () {
+
+            if (typeof isSekolah !== "undefined") {
+                isSekolah.addEventListener("change", function () {
+                    jenjang.disabled = isSekolah.value !== "Ya";
+                });
+            }
+
+            if (typeof jk !== "undefined") {
+                jk.addEventListener("change", function () {
+                    hamil.disabled = jk.value !== "Perempuan";
+                    if (jk.value !== "Perempuan") hamil.value = "Tidak";
+                });
+            }
+
+        });
+
+        // =====================
+        // TAMBAH DATA
+        // =====================
+        function tambah() {
+
+            console.log("DATA DISIMPAN");
+
+            if (!nama.value.trim()) {
+                alert("Nama wajib diisi!");
+                return;
+            }
+
+            if (!tgl.value.trim()) {
+                alert("Tanggal lahir wajib diisi!");
+                return;
+            }
+
+            let data = getData();
+
+            if (data.some(x => x.nik === nik.value)) {
+                alert("NIK sudah ada!");
+                return;
+            }
+
+            let u = umurDetail(tgl.value);
+            let h = hariSelisih(tgl.value);
+
+            let d = {
+                nik: nik.value,
+                nama: nama.value,
+                alamat: alamat.value,
+                jk: jk.value,
+                tahun: u.tahun,
+                bulan: u.bulan,
+                hari: u.hari,
+
+                hamil: hamil.value === "Ya" ? 1 : 0,
+                bbl: h <= 30 ? 1 : 0,
+                bayi: u.tahun < 1 ? 1 : 0,
+                balita: u.tahun < 5 ? 1 : 0,
+                dasar: (u.tahun >= 7 && u.tahun <= 15) ? 1 : 0,
+                produktif: (u.tahun >= 15 && u.tahun <= 59) ? 1 : 0,
+                lansia: u.tahun >= 60 ? 1 : 0,
+                lansia70: u.tahun >= 70 ? 1 : 0,
+                u15: u.tahun >= 15 ? 1 : 0,
+                pralansia: (u.tahun >= 45 && u.tahun <= 59) ? 1 : 0,
+                remaja: (u.tahun >= 10 && u.tahun <= 17) ? 1 : 0,
+                wus39: (jk.value === "Perempuan" && u.tahun >= 15 && u.tahun <= 39) ? 1 : 0,
+                wus49: (jk.value === "Perempuan" && u.tahun >= 15 && u.tahun <= 49) ? 1 : 0,
+                apras: (u.tahun >= 5 && u.tahun <= 6) ? 1 : 0
+            };
+
+            // =========================
+            // 🔥 TAMBAH FIREBASE DISINI
+            // =========================
+            db.ref("penduduk").push({
+                nik: nik.value,
+                nama: nama.value,
+                tanggal: tgl.value,
+                jk: jk.value,
+                alamat: alamat.value
+            });
+
+            data.push(d);
+            saveData(data);
+
+            tampil();
+            clearForm();
+            tampilNotif();
+        }
+
+        // =====================
+        // TAMPIL DATA
+        // =====================
+        function tampil() {
+
+            let data = getData();
+
+            let tot = { hamil: 0, bbl: 0, bayi: 0, balita: 0, dasar: 0, produktif: 0, lansia: 0, lansia70: 0, u15: 0, pralansia: 0, remaja: 0, wus39: 0, wus49: 0, apras: 0 };
+
+            let html = "";
+
+            data.forEach((d, i) => {
+                Object.keys(tot).forEach(k => tot[k] += d[k]);
+
+                html += `
+<tr>
+<td>${i + 1}</td> <!-- NOMOR OTOMATIS -->
+<td>${d.nik}</td>
+<td>${d.nama}</td>
+<td>${d.alamat}</td>
+<td>${d.tahun}</td>
+<td>${d.bulan}</td>
+<td>${d.hari}</td>
+<td>${d.jk}</td>
+<td>${d.hamil}</td>
+<td>${d.bbl}</td>
+<td>${d.bayi}</td>
+<td>${d.balita}</td>
+<td>${d.dasar}</td>
+<td>${d.produktif}</td>
+<td>${d.lansia}</td>
+<td>${d.lansia70}</td>
+<td>${d.u15}</td>
+<td>${d.pralansia}</td>
+<td>${d.remaja}</td>
+<td>${d.wus39}</td>
+<td>${d.wus49}</td>
+<td>${d.apras}</td>
+<td><button onclick="hapus(${i})" class="btn btn-danger btn-sm">Hapus</button></td>
+</tr>`;
+            });
+
+            tabel.innerHTML = html;
+
+            total.innerHTML = `
+<tr style="font-weight:bold;background:#eee">
+<td colspan="8">TOTAL</td>
+${Object.values(tot).map(v => `<td>${v}</td>`).join("")}
+<td></td>
+</tr>`;
+
+            renderBarChart(tot);
+            renderPieChart(data);
+        }
+
+        // =====================
+        // BAR CHART
+        // =====================
+        function renderBarChart(tot) {
+
+            let el = document.getElementById("chartBar");
+            if (!el) return;
+
+            if (chartBar) chartBar.destroy();
+
+            let values = Object.values(tot);
+            let total = values.reduce((a, b) => a + b, 0);
+
+            chartBar = new Chart(el, {
+                type: "bar",
+                data: { labels: Object.keys(tot), datasets: [{ data: values, backgroundColor: "#4e73df" }] },
+                options: {
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            anchor: "end",
+                            align: "top",
+                            formatter: (v) => v + " (" + ((v / total) * 100).toFixed(1) + "%)"
+                        }
+                    }
+                }
+            });
+        }
+
+        // =====================
+        // PIE CHART
+        // =====================
+        function renderPieChart(data) {
+
+            let el = document.getElementById("chartPie");
+            if (!el || !data.length) return;
+
+            if (chartPie) chartPie.destroy();
+
+            let usia = { Balita: 0, "Anak": 0, Remaja: 0, Dewasa: 0, Lansia: 0 };
+
+            data.forEach(d => {
+                let u = d.tahun || 0;
+                if (u < 5) usia.Balita++;
+                else if (u <= 12) usia["Anak"]++;
+                else if (u <= 17) usia.Remaja++;
+                else if (u <= 59) usia.Dewasa++;
+                else usia.Lansia++;
+            });
+
+            let labels = [], values = [];
+            Object.entries(usia).forEach(([k, v]) => {
+                if (v > 0) { labels.push(k); values.push(v); }
+            });
+
+            chartPie = new Chart(el, {
+                type: "pie",
+                data: { labels, datasets: [{ data: values }] },
+                options: {
+                    plugins: {
+                        legend: { position: "bottom" },
+                        datalabels: {
+                            formatter: (v, ctx) => {
+                                let t = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                                return v + " (" + ((v / t) * 100).toFixed(1) + "%)";
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // =====================
+        // RESET FORM
+        // =====================
+        function clearForm() {
+
+            if (typeof nik !== "undefined") nik.value = "";
+            if (typeof nama !== "undefined") nama.value = "";
+            if (typeof tgl !== "undefined") tgl.value = "";
+            if (typeof jk !== "undefined") jk.value = "";
+            if (typeof alamat !== "undefined") alamat.value = "";
+
+            if (typeof isSekolah !== "undefined") isSekolah.value = "";
+
+            if (typeof jenjang !== "undefined") {
+                jenjang.value = "";
+                jenjang.disabled = true;
+            }
+
+            if (typeof hamil !== "undefined") {
+                hamil.value = "Tidak";
+                hamil.disabled = true;
+            }
+
+            if (typeof nik !== "undefined") nik.focus();
+        }
+
+        // =====================
+        // NOTIF
+        // =====================
+        function tampilNotif() {
+            let n = document.getElementById("notif");
+            if (!n) return;
+
+            n.style.display = "block";
+            n.style.opacity = "1";
+
+            setTimeout(() => {
+                n.style.opacity = "0";
+                setTimeout(() => n.style.display = "none", 300);
+            }, 1500);
+        }
+
+        // =====================
+        tampil();
+
+    </script>
+
+    <div id="notif" style="
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:#28a745;
+    color:white;
+    padding:20px 30px;
+    border-radius:10px;
+    font-size:18px;
+    display:none;
+    z-index:9999;
+    box-shadow:0 5px 20px rgba(0,0,0,0.3);
+    ">
+        ✔ Data berhasil disimpan
+    </div>
+
+
+    <!-- FIREBASE -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAsbmt14OyQf1v8f1mQBmuUQbFhHbpteKg",
+            authDomain: "puskesmas-muara-langkap.firebaseapp.com",
+            databaseURL: "https://puskesmas-muara-langkap-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "puskesmas-muara-langkap",
+            storageBucket: "puskesmas-muara-langkap.firebasestorage.app",
+            messagingSenderId: "3165331105",
+            appId: "1:3165331105:web:3da0312cc2dd3a2e069ae0",
+            measurementId: "G-FC9PVJK6D8"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+    </script>
+
+
+
+</body>
+
+</html>
